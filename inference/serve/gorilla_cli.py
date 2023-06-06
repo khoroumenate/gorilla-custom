@@ -92,9 +92,10 @@ def load_model(
                 model_path=model_path, device=device, torch_dtype=kwargs["torch_dtype"]
             )
   
-    tokenizer = AutoTokenizer.from_pretrained(model_path, use_fast=False)
+    tokenizer = AutoTokenizer.from_pretrained(model_path)
     model = AutoModelForCausalLM.from_pretrained(
         model_path,
+        trust_remote_code=True,
         low_cpu_mem_usage=True,
         **kwargs,
     )
@@ -221,7 +222,10 @@ def chat_loop(
 
     while True:
         # Chat
-        conv = get_conv_template("gorilla_v0")
+        if "mpt" in model_path:
+            conv = get_conv_template("mpt")
+        elif "gorilla" in model_path:
+            conv = get_conv_template("gorilla_v0")
         try:
             inp = chatio.prompt_for_input(conv.roles[0])
         except EOFError:
